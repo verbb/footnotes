@@ -106,6 +106,19 @@ it('uses anchor fallback text when a copied canonical definition is unavailable'
         ->toContain('Copied definition');
 });
 
+it('outputs anchor fallback text as plain text', function() {
+    $html = '<p>Body<sup class="footnote footnote-reference" data-footnote-reference data-footnote-id="note-a" data-footnote-text="Use &lt;b&gt; &amp; &lt;i&gt; tags">1</sup></p>';
+    $collection = (new Documents())->collection();
+    $collection->add($html);
+    $footnote = iterator_to_array($collection)[0];
+
+    expect((string)$collection->render())
+        ->toContain('Use &lt;b&gt; &amp; &lt;i&gt; tags')
+        ->not->toContain('<b>')
+        ->and($footnote->text)
+        ->toBe('Use <b> & <i> tags');
+});
+
 it('uses one numbering sequence across added bodies', function() {
     $collection = (new Documents())->collection();
     $first = $collection->add('<p>One<sup class="footnote">First</sup></p>');

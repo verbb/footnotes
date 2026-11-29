@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use verbb\footnotes\Footnotes;
 use verbb\footnotes\models\Settings;
+use verbb\footnotes\services\Documents;
 use verbb\footnotes\services\Service;
 use verbb\footnotes\web\twig\Extension;
 
@@ -97,4 +99,23 @@ it('keeps duplicate compatibility behaviour configurable', function() {
         ->toContain('>1</sup> two<sup class="footnote">2</sup>')
         ->and($separate->getItems())
         ->toHaveCount(2);
+});
+
+it('treats canonical fallback text as plain text in the legacy filter', function() {
+    $plugin = (new ReflectionClass(Footnotes::class))->newInstanceWithoutConstructor();
+    $plugin->set('documents', new Documents());
+    Footnotes::$plugin = $plugin;
+
+    try {
+        $service = legacyFootnotesService();
+        $service->filter('<p>Body<sup class="footnote footnote-reference" data-footnote-reference data-footnote-id="note-a" data-footnote-text="Use &lt;b&gt; tags">1</sup></p>', ['anchorScope' => 'article']);
+        $items = $service->getItems();
+    } finally {
+        Footnotes::$plugin = null;
+    }
+
+    expect($items)
+        ->toHaveCount(1)
+        ->and($items[0]['text'])
+        ->toBe('Use &lt;b&gt; tags');
 });

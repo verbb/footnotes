@@ -356,7 +356,7 @@ class Service extends Component
             $attributes = $reference['attributes'];
             $noteId = (string)($attributes['data-footnote-id'] ?? '');
             $definition = $fragment['definitions'][$noteId] ?? [];
-            $text = (string)($definition['html'] ?? $attributes['data-footnote-text'] ?? '');
+            $text = (string)($definition['html'] ?? Html::encode((string)($attributes['data-footnote-text'] ?? '')));
             $resolved = $this->addFootnoteTo($this->footnotes, $text, $scope);
 
             $output .= substr($fragment['body'], $offset, $reference['start'] - $offset);

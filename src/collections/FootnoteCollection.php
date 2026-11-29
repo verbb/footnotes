@@ -162,8 +162,9 @@ class FootnoteCollection implements Countable, IteratorAggregate
             }
 
             $itemKey = $this->instance . ':' . $noteId;
+            // The reference's copied text is plain text, so it's only ever output encoded.
             $definition = $definitions[$noteId] ?? [
-                'html' => (string)($attributes['data-footnote-text'] ?? ''),
+                'html' => Html::encode((string)($attributes['data-footnote-text'] ?? '')),
                 'text' => (string)($attributes['data-footnote-text'] ?? ''),
             ];
             $footnote = $this->_footnote($itemKey, $noteId, $definition);
