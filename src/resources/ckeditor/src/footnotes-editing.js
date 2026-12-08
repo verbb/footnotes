@@ -315,7 +315,6 @@ export default class FootnotesEditing extends Plugin {
             view: (_modelItem, { writer }) => writer.createContainerElement('ol', {
                 class: 'footnotes',
                 'data-footnotes': '',
-                role: 'doc-endnotes',
                 'aria-label': editor.t('Footnotes'),
             }),
         });
@@ -359,7 +358,6 @@ export default class FootnotesEditing extends Plugin {
                     'data-footnote-number': number,
                     'data-footnote-reference-ids': JSON.stringify(referenceIds),
                     id: `fn-${publicAnchorToken(noteId)}`,
-                    role: 'doc-endnote',
                 }, children);
             },
         });

@@ -43,6 +43,17 @@ it('splits canonical definitions without flattening nested lists', function() {
         ->toBe('Rich definition Nested item');
 });
 
+it('renders definitions without deprecated or disallowed list roles', function() {
+    $collection = (new Documents())->collection(['scope' => 'article']);
+    $collection->add(canonicalDocument());
+    $rendered = (string)$collection->render();
+
+    expect($rendered)
+        ->toMatch('/<section[^>]* role="doc-endnotes"[^>]*><ol class="footnotes-list">/')
+        ->not->toContain('role="doc-endnote"')
+        ->not->toMatch('/<(ol|li)\b[^>]*\brole=/');
+});
+
 it('uses compact public anchors while retaining full UUID identities', function() {
     $noteId = '10000000-0000-4000-8000-000000000001';
     $referenceId = '11000000-0000-4000-8000-000000000002';

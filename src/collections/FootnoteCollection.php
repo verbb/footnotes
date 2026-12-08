@@ -100,7 +100,6 @@ class FootnoteCollection implements Countable, IteratorAggregate
                 'class' => ['footnote-item'],
                 'data-footnote-id' => $footnote->id,
                 'id' => $footnote->anchorId,
-                'role' => 'doc-endnote',
             ], $itemAttributes);
             $items .= Html::tag('li', $backlinkGroup . (string)$footnote->html, $attributes);
         }
