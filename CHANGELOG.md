@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.1.3 - 2026-12-09
 
 ### Fixed
 - Fixed footnote lists using ARIA roles that fail accessibility checks. Existing CKEditor content is updated when the entry is next saved. ([#59](https://github.com/verbb/footnotes/issues/59))
