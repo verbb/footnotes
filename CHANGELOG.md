@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Updated the CKEditor build tools. Rebuilding the Footnotes editor assets now requires Node.js 24.11 or later.
+
 ## 6.1.3 - 2026-12-09
 
 ### Fixed
