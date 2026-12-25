@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed inline footnotes losing their links and formatting when a CKEditor field was opened and saved.
+
 ## 6.1.4 - 2026-12-19
 
 ### Changed

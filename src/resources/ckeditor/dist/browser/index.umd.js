@@ -170,14 +170,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					if (!conversionApi.consumable.consume(viewElement, { name: true })) return;
 					const noteId = isCanonical ? viewElement.getAttribute("data-footnote-id") || anchor?.getAttribute("data-footnote-id") || idFromFragment(anchor?.getAttribute("href"), "fn") || createUuid() : createUuid();
 					const referenceId = viewElement.getAttribute("data-footnote-reference-id") || anchor?.getAttribute("data-footnote-reference-id") || idFromFragment(anchor?.getAttribute("id"), "fnref") || createUuid();
-					const text = viewElement.getAttribute("data-footnote-text") || anchor?.getAttribute("data-footnote-text") || (isLegacy ? extractViewText(viewElement).trim() : "");
+					const storedText = viewElement.getAttribute("data-footnote-text") || anchor?.getAttribute("data-footnote-text");
+					const text = storedText || (isLegacy ? extractViewText(viewElement).trim() : "");
 					const reference = conversionApi.writer.createElement("footnoteReference", {
 						footnoteId: noteId,
 						footnoteReferenceId: referenceId,
 						footnoteNumber: extractViewText(viewElement).trim(),
 						footnoteText: text
 					});
-					if (!conversionApi.safeInsert(reference, data.modelCursor)) return;
+					if (!conversionApi.safeInsert(reference, data.modelCursor)) {
+						if (isLegacy && !storedText) Object.assign(data, conversionApi.convertChildren(viewElement, data.modelCursor));
+						return;
+					}
+					if (isLegacy && !storedText) convertInlineDefinition(viewElement, noteId, conversionApi, data.modelCursor.root);
 					conversionApi.updateConversionResult(reference, data);
 					evt.stop();
 				}, { priority: "high" });
@@ -577,6 +582,32 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			footnoteNumber: viewElement.getAttribute("data-footnote-number") || "",
 			footnoteReferenceIds: viewElement.getAttribute("data-footnote-reference-ids") || "[]"
 		});
+	}
+	function convertInlineDefinition(viewElement, noteId, conversionApi, root) {
+		const { schema, store, writer } = conversionApi;
+		if (!root.is("element") || !schema.checkChild(root, "footnoteList")) return;
+		if (!store.footnoteList) {
+			store.footnoteList = writer.createElement("footnoteList");
+			writer.append(store.footnoteList, root);
+		}
+		const item = writer.createElement("footnoteItem", { footnoteId: noteId });
+		const paragraph = writer.createElement("paragraph");
+		writer.append(item, store.footnoteList);
+		writer.append(paragraph, item);
+		conversionApi.convertChildren(viewElement, paragraph);
+		trimBlocks(item.getChild(0), item.getChild(item.childCount - 1), writer);
+	}
+	function trimBlocks(firstBlock, lastBlock, writer) {
+		const firstText = firstBlock.getChild(0);
+		if (firstText?.is("$text")) {
+			const length = firstText.data.length - firstText.data.trimStart().length;
+			writer.remove(writer.createRange(writer.createPositionAt(firstBlock, 0), writer.createPositionAt(firstBlock, length)));
+		}
+		const lastText = lastBlock.getChild(lastBlock.childCount - 1);
+		if (lastText?.is("$text")) {
+			const length = lastText.data.length - lastText.data.trimEnd().length;
+			writer.remove(writer.createRange(writer.createPositionAt(lastBlock, lastBlock.maxOffset - length), writer.createPositionAt(lastBlock, "end")));
+		}
 	}
 	function findViewAnchor(viewElement) {
 		for (const child of viewElement.getChildren()) if (child.is?.("element", "a")) return child;

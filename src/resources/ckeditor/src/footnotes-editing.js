@@ -270,9 +270,9 @@ export default class FootnotesEditing extends Plugin {
                     || anchor?.getAttribute('data-footnote-reference-id')
                     || idFromFragment(anchor?.getAttribute('id'), 'fnref')
                     || createUuid();
-                const text = viewElement.getAttribute('data-footnote-text')
-                    || anchor?.getAttribute('data-footnote-text')
-                    || (isLegacy ? extractViewText(viewElement).trim() : '');
+                const storedText = viewElement.getAttribute('data-footnote-text')
+                    || anchor?.getAttribute('data-footnote-text');
+                const text = storedText || (isLegacy ? extractViewText(viewElement).trim() : '');
                 const reference = conversionApi.writer.createElement('footnoteReference', {
                     footnoteId: noteId,
                     footnoteReferenceId: referenceId,
@@ -281,7 +281,16 @@ export default class FootnotesEditing extends Plugin {
                 });
 
                 if (!conversionApi.safeInsert(reference, data.modelCursor)) {
+                    // A definition can't hold another reference, so keep the content of a note inside a note as text
+                    if (isLegacy && !storedText) {
+                        Object.assign(data, conversionApi.convertChildren(viewElement, data.modelCursor));
+                    }
+
                     return;
+                }
+
+                if (isLegacy && !storedText) {
+                    convertInlineDefinition(viewElement, noteId, conversionApi, data.modelCursor.root);
                 }
 
                 conversionApi.updateConversionResult(reference, data);
@@ -869,6 +878,47 @@ function createFootnoteItem(viewElement, writer) {
         footnoteNumber: viewElement.getAttribute('data-footnote-number') || '',
         footnoteReferenceIds: viewElement.getAttribute('data-footnote-reference-ids') || '[]',
     });
+}
+
+// An inline note holds its definition inside the marker, so convert that content into the footnotes region to keep its
+// links and formatting. Without a definition, normalizeDocument() falls back to the reference's plain text.
+function convertInlineDefinition(viewElement, noteId, conversionApi, root) {
+    const { schema, store, writer } = conversionApi;
+
+    if (!root.is('element') || !schema.checkChild(root, 'footnoteList')) {
+        return;
+    }
+
+    if (!store.footnoteList) {
+        store.footnoteList = writer.createElement('footnoteList');
+        writer.append(store.footnoteList, root);
+    }
+
+    const item = writer.createElement('footnoteItem', { footnoteId: noteId });
+    const paragraph = writer.createElement('paragraph');
+
+    writer.append(item, store.footnoteList);
+    writer.append(paragraph, item);
+    conversionApi.convertChildren(viewElement, paragraph);
+    trimBlocks(item.getChild(0), item.getChild(item.childCount - 1), writer);
+}
+
+function trimBlocks(firstBlock, lastBlock, writer) {
+    const firstText = firstBlock.getChild(0);
+
+    if (firstText?.is('$text')) {
+        const length = firstText.data.length - firstText.data.trimStart().length;
+
+        writer.remove(writer.createRange(writer.createPositionAt(firstBlock, 0), writer.createPositionAt(firstBlock, length)));
+    }
+
+    const lastText = lastBlock.getChild(lastBlock.childCount - 1);
+
+    if (lastText?.is('$text')) {
+        const length = lastText.data.length - lastText.data.trimEnd().length;
+
+        writer.remove(writer.createRange(writer.createPositionAt(lastBlock, lastBlock.maxOffset - length), writer.createPositionAt(lastBlock, 'end')));
+    }
 }
 
 function findViewAnchor(viewElement) {
