@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed inline footnotes losing their links and formatting when a CKEditor field was opened and saved.
+- Fixed custom attributes for anchors, list items and back links replacing the IDs and link targets that connect references with their definitions.
 
 ## 6.1.4 - 2026-12-19
 

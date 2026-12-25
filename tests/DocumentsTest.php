@@ -238,6 +238,22 @@ it('applies encoded rendering attributes while retaining semantic defaults', fun
         ->toContain('data-scroll="&lt;back&gt;"');
 });
 
+it('keeps generated IDs and links when custom attributes try to replace them', function() {
+    $custom = ['id' => 'custom', 'href' => '#custom', 'data-footnote-id' => 'custom', 'data-footnote-backlink' => 'custom', 'aria-label' => 'Custom label'];
+    $collection = (new Documents())->collection(['referenceAttributes' => $custom]);
+    $body = (string)$collection->add(canonicalDocument());
+    $rendered = (string)$collection->render(['itemAttributes' => $custom, 'backlinkAttributes' => $custom]);
+
+    expect($body)
+        ->toContain('id="fnref-reference-a" href="#fn-note-a"')
+        ->toContain('aria-label="Custom label"')
+        ->and($rendered)
+        ->toContain('id="fn-note-a"')
+        ->toContain('data-footnote-id="note-a"')
+        ->toContain('href="#fnref-reference-a"')
+        ->toContain('aria-label="Custom label"');
+});
+
 it('leaves malformed canonical markup unchanged', function() {
     $documents = new Documents();
     $html = '<p>Body<sup data-footnote-reference data-footnote-id="broken">1</p>';

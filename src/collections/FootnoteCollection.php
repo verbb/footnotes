@@ -79,7 +79,7 @@ class FootnoteCollection implements Countable, IteratorAggregate
                         'reference' => $key + 1,
                     ])
                     : Craft::t('footnotes', 'Back to footnote {number}', ['number' => $footnote->number]);
-                $attributes = $this->_mergeAttributes([
+                $attributes = $this->_mergeCustomAttributes([
                     'class' => ['footnote-backlink'],
                     'data-footnote-backlink' => true,
                     'href' => '#' . $reference->anchorId,
@@ -96,7 +96,7 @@ class FootnoteCollection implements Countable, IteratorAggregate
                 'data-footnote-backlinks' => true,
             ]);
 
-            $attributes = $this->_mergeAttributes([
+            $attributes = $this->_mergeCustomAttributes([
                 'class' => ['footnote-item'],
                 'data-footnote-id' => $footnote->id,
                 'id' => $footnote->anchorId,
@@ -185,7 +185,7 @@ class FootnoteCollection implements Countable, IteratorAggregate
             ]);
             unset($superscriptAttributes['id'], $superscriptAttributes['title']);
 
-            $anchorAttributes = $this->_mergeAttributes([
+            $anchorAttributes = $this->_mergeCustomAttributes([
                 'id' => $referenceAnchorId,
                 'href' => '#' . $footnote->anchorId,
                 'role' => 'doc-noteref',
@@ -270,6 +270,18 @@ class FootnoteCollection implements Countable, IteratorAggregate
     private function _referenceMarker(int $number): string
     {
         return $this->referenceStyle === Settings::REFERENCE_STYLE_BRACKETS ? '[' . $number . ']' : (string)$number;
+    }
+
+    private function _mergeCustomAttributes(array $base, mixed $custom): array
+    {
+        if (is_array($custom)) {
+            // References and definitions find each other through these, so a custom value would break the links between them
+            $custom = array_filter($custom, function($name) use ($base) {
+                return !isset($base[$name]) || (!in_array($name, ['id', 'href'], true) && !str_starts_with((string)$name, 'data-footnote-'));
+            }, ARRAY_FILTER_USE_KEY);
+        }
+
+        return $this->_mergeAttributes($base, $custom);
     }
 
     private function _mergeAttributes(array $base, mixed $custom): array
