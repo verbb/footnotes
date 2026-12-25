@@ -6,9 +6,9 @@ Footnotes keeps each reference and its definition in the same CKEditor document.
 
 ## Add the Footnote Button
 
-Open **Settings → CKEditor**, create or edit a CKEditor configuration, and drag the **Footnote** button into its toolbar. Assign that configuration to each CKEditor field where authors should be able to create footnotes.
+Open **Settings → Fields**, edit a CKEditor field, and drag the **Footnote** button into its toolbar. Repeat this for each CKEditor field where authors should be able to create footnotes.
 
-The button belongs to the chosen CKEditor configuration rather than every rich-text field. This lets a site offer footnotes in an article body without adding them to short summary fields.
+Each field has its own toolbar, which lets a site offer footnotes in an article body without adding them to short summary fields.
 
 ## Create and Edit a Footnote
 

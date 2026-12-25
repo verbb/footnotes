@@ -57,7 +57,7 @@ query Article($slug: [String]) {
 
 Use each item's `listAnchorId` on the definition wrapper. `referenceAnchorIds` contains every in-text occurrence for a repeated note, so the client can render one backlink per value. `referenceAnchorId` holds the first occurrence.
 
-The optional `anchorScope` argument makes the generated IDs deterministic and prevents collisions when one view processes several fields. Omit it to generate a scoped token for that resolve, or pass an empty string for unscoped IDs such as `footnote-1` and `fnref:1`.
+The optional `anchorScope` argument makes the generated IDs deterministic and prevents collisions when one view processes several fields. When you omit it, notes created with the CKEditor footnote tools get unscoped IDs such as `fn-0000000001`, so pass a scope if the same content could appear twice on a page. Classic inline notes get a new scoped token for each resolve instead, and an empty string gives them unscoped IDs such as `footnote-1` and `fnref:1`.
 
 [Interfaces & Types](interfaces-types.md#the-footnotesitem-type) describes every field on each item.
 
@@ -76,7 +76,7 @@ Returns the processed body and ordered definitions for an HTML string, as a [`Fo
 | Argument | Type | Description |
 | --- | --- | --- |
 | `html` | `String!` | The rich text HTML containing `<sup class="footnote">` markers. |
-| `anchorScope` | `String` | A stable prefix for the generated anchor IDs. Omit it to generate a scoped token for each resolve, or pass an empty string for unscoped `footnote-1` and `fnref:1` IDs. |
+| `anchorScope` | `String` | A stable prefix for the generated anchor IDs. When omitted, classic inline notes get a scoped token for each resolve, and CKEditor notes get unscoped IDs. Pass an empty string for unscoped `footnote-1` and `fnref:1` IDs. |
 
 Supply the HTML through a GraphQL variable rather than interpolating it into the query:
 

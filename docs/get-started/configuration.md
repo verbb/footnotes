@@ -33,7 +33,7 @@ Footnotes stores the number itself and adds brackets when the field is displayed
 
 Whether to enable `<a>` tags for footnotes.
 
-This setting applies to inline notes processed for GraphQL's `numberMarkup` value and to the Twig helpers kept for [upgrading templates](upgrading-from-v6.md#deprecated-twig-helpers). CKEditor footnotes and the collection API always produce linked, accessible references and backlinks.
+This setting controls GraphQL's `numberMarkup` value. For inline notes, it also controls whether the references are links in GraphQL's processed `html` and in the Twig helpers kept for [upgrading templates](upgrading-from-v6.md#deprecated-twig-helpers). CKEditor footnotes and the collection API always produce linked, accessible references and backlinks.
 :::
 
 ::: reference
@@ -41,5 +41,5 @@ This setting applies to inline notes processed for GraphQL's `numberMarkup` valu
 
 **Type:** `bool` · **Default:** `false`
 
-Whether inline notes with identical content share one footnote when processed for GraphQL or by the Twig helpers kept for [upgrading templates](upgrading-from-v6.md#deprecated-twig-helpers). CKEditor footnotes use identity instead: two separately created notes remain separate even when their content matches, while copied references can point to the same definition.
+Whether inline notes with identical content are listed as separate footnotes when processed for GraphQL or by the Twig helpers kept for [upgrading templates](upgrading-from-v6.md#deprecated-twig-helpers). When disabled, identical notes share one footnote and number. CKEditor footnotes use identity instead: two separately created notes remain separate even when their content matches, while copied references can point to the same definition.
 :::

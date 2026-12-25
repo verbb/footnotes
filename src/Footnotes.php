@@ -199,7 +199,7 @@ class Footnotes extends Plugin
                     'anchorScope' => [
                         'name' => 'anchorScope',
                         'type' => Type::string(),
-                        'description' => 'Optional stable anchor prefix for this field (same as the Twig filter `anchorScope` option). Omit to generate a scoped token per resolve. Pass an empty string for legacy `footnote-1` / `fnref:1` fragments.',
+                        'description' => 'Optional stable anchor prefix for this field (same as the Twig filter `anchorScope` option). When omitted, inline notes get a scoped token per resolve and CKEditor notes get unscoped `fn-…` / `fnref-…` fragments. Pass an empty string for legacy `footnote-1` / `fnref:1` fragments.',
                     ],
                 ],
                 'description' => 'Body HTML and footnote list, equivalent to the Twig `footnotes` filter plus `footnotes()` function.',
@@ -230,7 +230,7 @@ class Footnotes extends Plugin
                     'anchorScope' => [
                         'name' => 'anchorScope',
                         'type' => Type::string(),
-                        'description' => 'Optional stable anchor prefix for this HTML block. Omit to generate a scoped token per resolve; pass an empty string for legacy `footnote-1` / `fnref:1` fragments.',
+                        'description' => 'Optional stable anchor prefix for this HTML block. When omitted, inline notes get a scoped token per resolve and CKEditor notes get unscoped `fn-…` / `fnref-…` fragments. Pass an empty string for legacy `footnote-1` / `fnref:1` fragments.',
                     ],
                 ],
                 'description' => 'Process arbitrary HTML for footnotes (useful when the field is exposed as a plain string in GraphQL).',

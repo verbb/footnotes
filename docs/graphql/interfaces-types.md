@@ -10,7 +10,7 @@ Footnotes adds `footnotesProcessed` to each generated `{handle}_CkeditorField` t
 
 | Argument | Type | Description |
 | --- | --- | --- |
-| `anchorScope` | `String` | A stable prefix for the generated anchor IDs, matching the Twig filter’s `anchorScope` option. Omit it to generate a scoped token for each resolve, or pass an empty string for unscoped `footnote-1` and `fnref:1` IDs. |
+| `anchorScope` | `String` | A stable prefix for the generated anchor IDs, matching the Twig filter’s `anchorScope` option. When omitted, classic inline notes get a scoped token for each resolve, and CKEditor notes get unscoped IDs. Pass an empty string for unscoped `footnote-1` and `fnref:1` IDs. |
 
 ```graphql
 body {

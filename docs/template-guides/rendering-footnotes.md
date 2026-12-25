@@ -114,7 +114,7 @@ Pass `referenceAttributes` when creating the collection to add encoded attribute
 }) }}
 ```
 
-Custom classes are added to Footnotes' own classes rather than replacing them. Attribute values are HTML-encoded. Footnotes keeps the classes, data markers, roles, labels, IDs, and link targets needed for the references and definitions to work.
+Custom classes are added to Footnotes' own classes rather than replacing them. Attribute values are HTML-encoded. Footnotes always keeps its own IDs, link targets and data markers, because references and definitions need them to link to each other. Any other attribute you pass replaces the one Footnotes would output, so you can set your own `aria-label`, for example.
 
 ## Render a Custom List
 
